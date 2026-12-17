@@ -1,4 +1,4 @@
-# Kodex grammar (BNF)
+# Codex grammar (BNF)
 
 Conventions: non-terminals are written in CamelCase, terminals are written between quotes
 or in UPPERCASE for token classes (IDENT, INT, FLOAT, STRING, COMPOP). `ε` is the empty word.
@@ -51,6 +51,8 @@ StmtList         -> Stmt StmtList | ε
 
 From the lowest to the highest precedence: `or`, `and`, `not`, comparison, `+ -`, `* / %`, unary minus.
 
+Comparison is non-associative: `a < b < c` is a syntax error. `not a == b` means `not (a == b)`.
+
 ```
 Expr        -> AndExpr OrTail
 OrTail      -> 'or' AndExpr OrTail | ε
@@ -72,8 +74,16 @@ ArgsTail    -> ',' Expr ArgsTail | ε
 
 ## Why the grammar is LL(1)
 
-- There is no left recursion (the arithmetic rules use `ArithTail` and `TermTail`, as in TP02).
+- There is no left recursion (left recursion is removed with the `OrTail`, `AndTail`, `ArithTail` and `TermTail` rules).
 - Every statement starts with a different token: `let`, `IDENT`, `show`, `read`, `if`, `while`, `for`, `return`, `break`, `continue`.
 - `AssignOrCall` and `Factor` are left-factored: after an `IDENT`, the next token (`=` or `(`) chooses the rule.
 - There is no dangling else, because braces are always required.
 - The FIRST and FOLLOW sets were computed by a program: no table cell contains two rules (0 conflicts, 216 cells).
+
+## Design decisions
+
+- `show` takes exactly one expression: `show(expression);`
+- Functions are defined at the top level only (a `Block` contains statements, not functions), so they cannot be nested.
+- In a `for` header, the condition is required and the update is an assignment only (no function call).
+- A function call can be used as a statement (`f(x);`) or inside an expression.
+- When the parser is written, the `*Tail` rules are implemented with `while` loops so that `+ - * / %` are left-associative (`10 - 3 - 2` equals 5).
