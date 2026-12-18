@@ -65,7 +65,7 @@ def analyser(code):
     tokens, err_lex = analyser_lexicalement(code)
     ast, err_syn = analyser_syntaxiquement(tokens)
     err_sem, sem_faite = [], False
-    if not err_lex and not err_syn:       # l'AST n'est fiable que sans erreur avant
+    if not err_lex and not err_syn:      
         err_sem = analyser_semantiquement(ast)
         sem_faite = True
     return {"tokens": tokens, "ast": ast, "lex": err_lex, "syn": err_syn,
@@ -83,7 +83,7 @@ def tableau_erreurs(res):
 
 # ---------- Interface ----------
 
-st.title("Codex Compiler")
+st.title(" Codex Compiler")
 st.caption("Mini-langage Codex (.cdx) : analyse lexicale, syntaxique et sémantique")
 
 st.selectbox("Exemples", list(EXEMPLES), key="exemple", on_change=charger_exemple)
@@ -125,4 +125,4 @@ if lancer:
     with onglet_ast:
         if res["syn"] or res["lex"]:
             st.write("AST incomplet : le programme contient des erreurs.")
-        st.json(res["ast"], expanded=False)
+        st.json(res["ast"], expanded=3)
