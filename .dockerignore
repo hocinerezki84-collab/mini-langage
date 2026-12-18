@@ -1,0 +1,12 @@
+.git
+.gitignore
+.gitattributes
+.vscode
+.venv
+venv
+__pycache__
+*.pyc
+docs
+README.md
+Dockerfile
+.dockerignore
