@@ -1,4 +1,3 @@
-
 import re
 
 MOTS_CLES = {
@@ -11,17 +10,17 @@ MOTS_CLES = {
 
 
 TOKEN_RE = re.compile(
-    r"(?P<ESPACES>[ \t\r]+)"
-    r"|(?P<COMMENTAIRE>//[^\n]*)"
-    r"|(?P<NL>\n)"
-    r'|(?P<CHAINE>"(?:\\.|[^"\\\n])*")'
-    r'|(?P<CHAINE_OUVERTE>"[^\n]*)'
-    r"|(?P<INVALIDE>[0-9]+(?:\.[0-9]+)?[A-Za-z_][A-Za-z0-9_]*|[0-9]+\.(?![0-9]))"
-    r"|(?P<REEL>[0-9]+\.[0-9]+)"
-    r"|(?P<ENTIER>[0-9]+)"
+    r"(?P<SPACES>[ \t\r]+)"
+    r"|(?P<COMMENT>//[^\n]*)"
+    r"|(?P<NEWLINE>\n)"
+    r'|(?P<STRING>"(?:\\.|[^"\\\n])*")'
+    r'|(?P<OPEN_STRING>"[^\n]*)'
+    r"|(?P<INVALID>[0-9]+(?:\.[0-9]+)?[A-Za-z_][A-Za-z0-9_]*|[0-9]+\.(?![0-9]))"
+    r"|(?P<FLOAT>[0-9]+\.[0-9]+)"
+    r"|(?P<INT>[0-9]+)"
     r"|(?P<IDENT>[A-Za-z_][A-Za-z0-9_]*)"
-    r"|(?P<OPERATEUR>==|!=|<=|>=|[+\-*/%=<>])"
-    r"|(?P<SEPARATEUR>[(){};:,])"
+    r"|(?P<OPERATOR>==|!=|<=|>=|[+\-*/%=<>])"
+    r"|(?P<SEPARATOR>[(){};:,])"
 )
 
 
@@ -48,20 +47,20 @@ def analyser_lexicalement(source):
         categorie = match.lastgroup
         lexeme = match.group()
 
-        if categorie == "NL":
+        if categorie == "NEWLINE":
             ligne += 1
             colonne = 1
             position = match.end()
             continue
 
-        if categorie == "CHAINE_OUVERTE":
+        if categorie == "OPEN_STRING":
             erreur("Chaîne non fermée")
-        elif categorie == "INVALIDE":
+        elif categorie == "INVALID":
             erreur(f"Nombre ou identificateur invalide {lexeme!r}")
-        elif categorie not in {"ESPACES", "COMMENTAIRE"}:
+        elif categorie not in {"SPACES", "COMMENT"}:
             if categorie == "IDENT" and lexeme in MOTS_CLES:
-                categorie = "MOT_CLE"
-            if categorie == "CHAINE" and re.search(r'\\[^n"]', re.sub(r"\\\\", "  ", lexeme)):
+                categorie = "KEYWORD"
+            if categorie == "STRING" and re.search(r'\\[^n"]', re.sub(r"\\\\", "  ", lexeme)):
                 erreur(f"Séquence d'échappement invalide dans {lexeme}")
             else:
                 tokens.append({
@@ -74,6 +73,7 @@ def analyser_lexicalement(source):
         colonne += len(lexeme)
         position = match.end()
 
+    tokens.append({"type": "EOF", "lexeme": "$", "ligne": ligne, "colonne": colonne})
     return tokens, erreurs
 
 
